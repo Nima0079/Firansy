@@ -98,6 +98,88 @@ This repository is a customized fork of Mastodon with additional features and lo
 - Removed email fields from sign-up/edit forms and removed email-related links (confirmation, password reset).
 - Added a pending-approval screen for accounts awaiting admin approval.
 
+## Deploying on aaPanel
+
+This fork can run on an aaPanel server where PostgreSQL and Redis are managed by aaPanel on the host (outside Docker). Only the Mastodon application images are built and run in Docker.
+
+### Command
+
+```bash
+bash build.sh --up-external
+```
+
+- `--up-external` builds the application images and starts `web`, `streaming` and `sidekiq` using `docker-compose.yml` only; it does **not** start PostgreSQL or Redis containers.
+- Do **not** use `--up` on aaPanel: `--up` also starts the local `db` and `redis` containers from `docker-compose.local.yml` (intended for local development).
+
+### 1. Prepare PostgreSQL and Redis in aaPanel
+
+- Create a database (for example `mastodon_production`) and a user (for example `mastodon`) with a password in aaPanel.
+- Make both services reachable from Docker containers. The compose file maps `host.docker.internal` to the host gateway, so containers can connect to services running on the aaPanel host:
+  - **PostgreSQL:** set `listen_addresses = '*'` (or the Docker bridge IP) in `postgresql.conf`, add `host all all 172.16.0.0/12 md5` to `pg_hba.conf`, then restart PostgreSQL.
+  - **Redis:** set `bind 0.0.0.0` (or the Docker bridge IP) in `redis.conf`; optionally set `requirepass` and use `REDIS_PASSWORD` in `.env.production`, then restart Redis.
+
+### 2. Create `.env.production`
+
+Place a `.env.production` file in the project root. Example for localhost mode on aaPanel:
+
+```env
+LOCAL_DOMAIN=localhost:3001
+LOCAL_HTTPS=false
+STREAMING_API_BASE_URL=ws://localhost:4001
+
+REDIS_HOST=host.docker.internal
+REDIS_PORT=6379
+# REDIS_PASSWORD=
+
+DB_HOST=host.docker.internal
+DB_PORT=5432
+DB_USER=mastodon
+DB_NAME=mastodon_production
+DB_PASS=change-me
+
+ES_ENABLED=false
+S3_ENABLED=false
+
+SECRET_KEY_BASE=<generate-with-openssl-rand-hex-64>
+ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY=<generate-with-openssl-rand-hex-32>
+ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT=<generate-with-openssl-rand-hex-32>
+ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY=<generate-with-openssl-rand-hex-32>
+VAPID_PRIVATE_KEY=<generate>
+VAPID_PUBLIC_KEY=<generate>
+
+SMTP_SERVER=
+SMTP_PORT=587
+SMTP_LOGIN=
+SMTP_PASSWORD=
+SMTP_FROM_ADDRESS=notifications@example.com
+
+IP_RETENTION_PERIOD=31556952
+SESSION_RETENTION_PERIOD=31556952
+```
+
+Notes:
+
+- If `.env.production` does not exist, `build.sh` creates one for local Docker mode and generates secrets automatically. On aaPanel, create/edit it manually with the values above (you can copy your existing `.env.production` and change `DB_*`, `REDIS_*`, `LOCAL_DOMAIN` and `STREAMING_API_BASE_URL`).
+- Keep the secret, encryption and VAPID values unchanged after the first run.
+- If the site will be opened from another machine (not from the server itself), replace `localhost` in `LOCAL_DOMAIN` and `STREAMING_API_BASE_URL` with the server IP or domain, or use a reverse proxy in aaPanel.
+- The compose file binds ports to `127.0.0.1` (`WEB_PORT`, default `3001`; `STREAMING_PORT`, default `4001`), so use an aaPanel reverse proxy or SSH tunnel to access it remotely.
+
+### 3. Build and start
+
+```bash
+bash build.sh --up-external
+```
+
+The script runs `rails db:prepare` against the external PostgreSQL and then starts Mastodon with Docker Compose.
+
+### 4. Create an admin account
+
+```bash
+docker compose -f docker-compose.yml exec web bundle exec tootctl accounts create admin --email=admin@example.com --confirmed --role=Admin
+```
+
+> Note: email is not used for registration or login in this fork, but the `tootctl accounts create` command still requires an `--email` argument.
+
 ## Deployment
 
 ### Tech stack
