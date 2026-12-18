@@ -43,6 +43,61 @@ Mastodon is a **free, open-source social network server** based on [ActivityPub]
 
 **OAuth2 and a straightforward REST API** - Mastodon acts as an OAuth2 provider, and third party apps can use the REST and Streaming APIs. This results in a [rich app ecosystem](https://joinmastodon.org/apps) with a variety of choices!
 
+## Fork Features
+
+This repository is a customized fork of Mastodon with additional features and local deployment tooling.
+
+### Local Docker build
+
+- `docker-compose.yml` builds only the application images (`web` and `streaming`); PostgreSQL and Redis are not built or pulled.
+- `docker-compose.local.yml` provides local PostgreSQL and Redis services for development.
+- `build.sh` builds the local images and can start the stack with `./build.sh --up`.
+- Local HTTP configuration (`LOCAL_HTTPS=false`) allows running on `http://localhost:3001` from Windows/WSL and the browser.
+- The Dockerfile uses the built-in BuildKit frontend (no external `docker/dockerfile` pull).
+
+### About page & privacy
+
+- Redesigned About/landing page with the server name, **Create an account** and **Log in** buttons, a centered hero image, three tabs (**About**, **Server rules**, **Moderated servers**), and the license disclaimer.
+- Logged-out visitors no longer see account/admin details: **Administered by** and **Contact** were removed.
+- The **Explore** button and search link were removed from the About page navigation.
+- All footer links (Mastodon, About, Privacy, Directory, Source Code, Apps, Help, Feedback, version, etc.) were removed across all pages, while the license disclaimer is kept.
+- Active users count remains visible.
+
+### Emoji reactions
+
+- Users can react to posts with emoji (similar to Telegram/Discord).
+- Reactions are toggled via `POST /api/v1/statuses/:status_id/reactions` and exposed through the status API/serializer.
+
+### Account badges
+
+- Admins can assign colored badges to accounts:
+  - Blue — verified accounts
+  - Green — admins and staff
+  - Yellow — organizations, media, news agencies, etc.
+  - Gray — owners
+  - Dark green — security team
+- Badges are shown next to display names and managed from the admin account panel.
+
+### Secret Feeds
+
+- Posts can be marked as **Secret** from the composer.
+- Secret posts are excluded from Public Feeds, search, trends, and the home timeline.
+- A dedicated **Secret Feeds** page (`/secret`) is available only to accounts explicitly granted **Secret Feeds access**.
+- Access must be granted per account by an admin; even admins/owners cannot view Secret Feeds without the permission.
+- The composer's Secret option is only shown to users with Secret Feeds access.
+- Secret UI elements use the project's purple accent style.
+
+### Admin panel & account changes
+
+- Badge selector and Secret Feeds access toggle are rendered in a single, consistent table in the account admin page.
+- **Most recent IP** was fully removed (database view dropped, model, admin UI, and mailer).
+- **Email** was removed from the admin panel and account flows.
+- Account status is shown as **Status** (Approved/Pending/Frozen) based on username.
+- Registration and login use **username + password** only; no email is required.
+- New accounts are approved by admins by username.
+- Removed email fields from sign-up/edit forms and removed email-related links (confirmation, password reset).
+- Added a pending-approval screen for accounts awaiting admin approval.
+
 ## Deployment
 
 ### Tech stack
