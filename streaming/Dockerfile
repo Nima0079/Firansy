@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1.28
-
 # Please see https://docs.docker.com/engine/reference/builder for information about
 # the extended buildx capabilities used in this file.
 # Make sure multiarch TARGETPLATFORM is available for interpolation
