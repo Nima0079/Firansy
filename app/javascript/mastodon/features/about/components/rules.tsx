@@ -21,6 +21,7 @@ const messages = defineMessages({
 
 interface RulesSectionProps {
   isLoading?: boolean;
+  embedded?: boolean;
 }
 
 interface BaseRule {
@@ -52,7 +53,7 @@ function getDefaultSelectedLocale(
   return partialMatch?.value ?? 'default';
 }
 
-export const RulesSection: FC<RulesSectionProps> = ({ isLoading = false }) => {
+export const RulesSection: FC<RulesSectionProps> = ({ isLoading = false, embedded = false }) => {
   const intl = useIntl();
   const localeOptions = useAppSelector((state) =>
     localeOptionsSelector(state, intl),
@@ -70,24 +71,23 @@ export const RulesSection: FC<RulesSectionProps> = ({ isLoading = false }) => {
   );
 
   if (isLoading) {
-    return <Section title={intl.formatMessage(messages.rules)} />;
+    return embedded ? null : <Section title={intl.formatMessage(messages.rules)} />;
   }
 
   if (rules.length === 0) {
-    return (
-      <Section title={intl.formatMessage(messages.rules)}>
-        <p>
-          <FormattedMessage
-            id='about.not_available'
-            defaultMessage='This information has not been made available on this server.'
-          />
-        </p>
-      </Section>
+    const empty = (
+      <p>
+        <FormattedMessage
+          id='about.not_available'
+          defaultMessage='This information has not been made available on this server.'
+        />
+      </p>
     );
+    return embedded ? empty : <Section title={intl.formatMessage(messages.rules)}>{empty}</Section>;
   }
 
-  return (
-    <Section title={intl.formatMessage(messages.rules)}>
+  const body = (
+    <>
       <ol className='rules-list'>
         {rules.map((rule) => (
           <li key={rule.id}>
@@ -118,8 +118,10 @@ export const RulesSection: FC<RulesSectionProps> = ({ isLoading = false }) => {
           </Select>
         </div>
       )}
-    </Section>
+    </>
   );
+
+  return embedded ? body : <Section title={intl.formatMessage(messages.rules)}>{body}</Section>;
 };
 
 const selectRules = createSelector(

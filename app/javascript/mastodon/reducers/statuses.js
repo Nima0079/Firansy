@@ -27,6 +27,7 @@ import {
   STATUS_TRANSLATE_REQUEST,
   STATUS_TRANSLATE_SUCCESS,
   STATUS_TRANSLATE_UNDO,
+  STATUS_REACTIONS_UPDATE,
   STATUS_FETCH_REQUEST,
   STATUS_FETCH_FAIL,
 } from '../actions/statuses';
@@ -153,6 +154,8 @@ export default function statuses(state = initialState, action) {
     return statusTranslateSuccess(state, action.id, action.translation);
   case STATUS_TRANSLATE_UNDO:
     return statusTranslateUndo(state, action.id);
+  case STATUS_REACTIONS_UPDATE:
+    return state.setIn([action.id, 'reactions'], fromJS(action.reactions));
   default:
     if(reblog.pending.match(action))
       return state.setIn([action.meta.arg.statusId, 'reblogged'], true);

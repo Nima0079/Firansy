@@ -18,27 +18,15 @@
   %td
     = table_link_to 'contact_mail', t('admin.accounts.change_role.label'), admin_user_role_path(account.user) if can?(:change_role, account.user)
 %tr
-  %th{ rowspan: can?(:create, :email_domain_block) ? 3 : 2 }= t('admin.accounts.email')
-  %td{ rowspan: can?(:create, :email_domain_block) ? 3 : 2 }= account.user_email
-  %td= table_link_to 'edit', t('admin.accounts.change_email.label'), admin_account_change_email_path(account.id) if can?(:change_email, account.user)
-%tr
-  %td= table_link_to 'search', t('admin.accounts.search_same_email_domain'), admin_accounts_path(email: "%@#{account.user_email_domain}")
-- if can?(:create, :email_domain_block)
-  %tr
-    %td= table_link_to 'hide_source', t('admin.accounts.add_email_domain_block'), new_admin_email_domain_block_path(_domain: account.user_email_domain)
-- if account.user_unconfirmed_email.present?
-  %tr
-    %th= t('admin.accounts.unconfirmed_email')
-    %td= account.user_unconfirmed_email
-    %td
-%tr
-  %th= t('admin.accounts.email_status')
+  %th= t('admin.accounts.status')
   %td
-    - if account.user_confirmed?
-      = t('admin.accounts.confirmed')
+    - if account.user_disabled?
+      = t('admin.accounts.disabled')
+    - elsif account.user_approved?
+      = t('admin.accounts.approved')
     - else
-      = t('admin.accounts.confirming')
-  %td= table_link_to 'refresh', t('admin.accounts.resend_confirmation.send'), resend_admin_account_confirmation_path(account.id), method: :post if can?(:confirm, account.user)
+      = t('admin.accounts.pending')
+  %td
 %tr
   %th{ rowspan: can?(:reset_password, account.user) ? 2 : 1 }= t('admin.accounts.security')
   %td{ rowspan: can?(:reset_password, account.user) ? 2 : 1 }
@@ -68,7 +56,6 @@
   %td
     %time.formatted{ datetime: account.created_at.iso8601, title: l(account.created_at) }= l account.created_at
   %td
-  = render partial: 'admin/accounts/user_ip', collection: account.user.ips.by_latest_used
 %tr
   %th= t('admin.accounts.most_recent_activity')
   %td

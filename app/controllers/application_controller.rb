@@ -65,10 +65,10 @@ class ApplicationController < ActionController::Base
       format.any do
         if current_user.missing_2fa?
           redirect_to mfa_setup_path
-        elsif current_user.confirmed?
-          redirect_to edit_user_registration_path
-        else
+        elsif !current_user.confirmed? || !current_user.approved?
           redirect_to auth_setup_path
+        else
+          redirect_to edit_user_registration_path
         end
       end
 

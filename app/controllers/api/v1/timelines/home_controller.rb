@@ -33,12 +33,15 @@ class Api::V1::Timelines::HomeController < Api::V1::Timelines::BaseController
   end
 
   def home_statuses
-    account_home_feed.get(
+    statuses = account_home_feed.get(
       limit_param(DEFAULT_STATUSES_LIMIT),
       home_feed_params[:max_id],
       home_feed_params[:since_id],
       home_feed_params[:min_id]
     )
+    return statuses if current_account.can_view_secret_feed?
+
+    statuses.reject(&:secret?)
   end
 
   def account_home_feed

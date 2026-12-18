@@ -15,7 +15,12 @@ class Api::V1::Accounts::StatusesController < Api::V1::Accounts::BaseController
   private
 
   def load_statuses
-    @account.unavailable? ? [] : preloaded_account_statuses
+    return [] if @account.unavailable?
+
+    statuses = preloaded_account_statuses
+    return statuses if current_account&.id == @account.id || current_account&.can_view_secret_feed?
+
+    statuses.reject(&:secret?)
   end
 
   def preloaded_account_statuses

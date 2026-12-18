@@ -202,6 +202,10 @@ export function CompareHistoryModal() {
   return import('../components/compare_history_modal');
 }
 
+export function SecretTimeline() {
+  return import('../../secret_timeline');
+}
+
 export function Explore() {
   return import('../../explore');
 }

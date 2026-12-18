@@ -6,6 +6,8 @@ import { AnimateEmojiProvider } from '../emoji/context';
 import { EmojiHTML } from '../emoji/html';
 import { Skeleton } from '../skeleton';
 
+import { AccountBadge } from './badge';
+
 import type { DisplayNameProps } from './index';
 
 export const DisplayNameWithoutDomain: FC<
@@ -30,6 +32,7 @@ export const DisplayNameWithoutDomain: FC<
             <Skeleton width='10ch' />
           </strong>
         )}
+        {account && <AccountBadge badge={account.badge} />}
       </bdi>
       {children}
     </AnimateEmojiProvider>

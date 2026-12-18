@@ -31,6 +31,7 @@ import type { StatusHandlers } from './hooks';
 import { StatusMeta } from './meta';
 import { StatusPrepend } from './prepend';
 import { StatusQuote } from './quote';
+import { StatusReactions } from './reactions';
 import classes from './styles.module.scss';
 import { TranslateButton } from './translate';
 import type {
@@ -263,6 +264,10 @@ export const Status: React.FC<StatusProps> = ({
               accountId={status.account.id}
             />
           </Conceal>
+
+          {showActions && !isQuotedPost && (
+            <StatusReactions statusId={status.id} />
+          )}
 
           {(variant === 'page' || (showActions && !isQuotedPost)) && (
             <footer>

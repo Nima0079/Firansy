@@ -14,6 +14,18 @@ class UserMailer < Devise::Mailer
 
   before_action :set_instance
 
+  def mail(*args, **kwargs, &block)
+    recipient = kwargs[:to] || @resource&.email
+
+    if Array(recipient).any? { |address| address.to_s.end_with?('@users.invalid') }
+      @_message = Mail.new
+      @_message.perform_deliveries = false
+      @_message
+    else
+      super
+    end
+  end
+
   after_action :use_bulk_mail_delivery_settings, only: [:announcement_published, :terms_of_service_changed]
 
   default to: -> { @resource.email }

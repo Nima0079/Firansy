@@ -61,6 +61,14 @@ class AccountPolicy < ApplicationPolicy
     role.can?(:manage_users)
   end
 
+  def update_badge?
+    role.can?(:manage_users)
+  end
+
+  def update_secret_access?
+    role.can?(:manage_users)
+  end
+
   def review?
     role.can?(:manage_taxonomies)
   end

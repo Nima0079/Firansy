@@ -74,6 +74,7 @@ import {
   OnboardingProfile,
   OnboardingFollows,
   Explore,
+  SecretTimeline,
   Search,
   About,
   PrivacyPolicy,
@@ -236,6 +237,7 @@ class SwitchingColumnsArea extends PureComponent {
             <WrappedRoute path={['/start', '/start/follows']} exact component={OnboardingFollows} content={children} />
             <WrappedRoute path='/directory' component={Directory} content={children} />
             <WrappedRoute path='/explore' component={Explore} content={children} />
+            <WrappedRoute path='/secret' component={SecretTimeline} content={children} />
             <WrappedRoute path='/search' component={Search} content={children} />
             <WrappedRoute path={['/publish', '/statuses/new']} component={Compose} content={children} />
 

@@ -181,6 +181,8 @@ namespace :admin do
       post :approve
       post :reject
       post :unblock_email
+      post :update_badge
+      post :update_secret_access
     end
 
     resource :moderation_action, only: [:new, :create], controller: 'accounts/moderation_actions' do

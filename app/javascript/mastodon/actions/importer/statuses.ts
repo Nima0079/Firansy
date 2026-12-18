@@ -29,6 +29,8 @@ export function normalizeStatus(
     favourited: false,
     quote_approval: null,
     reblogged: false,
+    reactions: [],
+    secret: false,
 
     ...status,
 

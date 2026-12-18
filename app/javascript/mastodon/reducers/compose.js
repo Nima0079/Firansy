@@ -47,6 +47,7 @@ import {
   COMPOSE_SPOILERNESS_CHANGE,
   COMPOSE_SPOILER_TEXT_CHANGE,
   COMPOSE_LANGUAGE_CHANGE,
+  COMPOSE_SECRET_CHANGE,
   COMPOSE_COMPOSING_CHANGE,
   COMPOSE_EMOJI_INSERT,
   COMPOSE_RESET,
@@ -69,6 +70,7 @@ const initialState = ImmutableMap({
   sensitive: false,
   spoiler: false,
   spoiler_text: '',
+  secret: false,
   privacy: null,
   id: null,
   text: '',
@@ -130,6 +132,7 @@ function clearAll(state) {
     map.set('text', '');
     map.set('spoiler', false);
     map.set('spoiler_text', '');
+    map.set('secret', false);
     map.set('is_submitting', false);
     map.set('is_changing_upload', false);
     map.set('in_reply_to', null);
@@ -457,6 +460,11 @@ export const composeReducer = (state = initialState, action) => {
       map.set('spoiler', spoiler);
       map.set('idempotencyKey', uuid());
     });
+  case COMPOSE_SECRET_CHANGE:
+    return state.withMutations(map => {
+      map.set('secret', !!action.secret);
+      map.set('idempotencyKey', uuid());
+    });
   case COMPOSE_SPOILER_TEXT_CHANGE:
     return state.withMutations(map => {
       map.set('spoiler', !!action.text);
@@ -589,6 +597,7 @@ export const composeReducer = (state = initialState, action) => {
       map.set('caretPosition', null);
       map.set('idempotencyKey', uuid());
       map.set('sensitive', action.status.get('sensitive'));
+      map.set('secret', !!action.status.get('secret'));
       map.set('language', action.status.get('language'));
       map.set('id', null);
       map.set('quoted_status_id', action.quoted_status_id);
@@ -624,6 +633,7 @@ export const composeReducer = (state = initialState, action) => {
       map.set('caretPosition', null);
       map.set('idempotencyKey', uuid());
       map.set('sensitive', action.status.get('sensitive'));
+      map.set('secret', !!action.status.get('secret'));
       map.set('language', action.status.get('language'));
       map.set('quoted_status_id', action.status.getIn(['quote', 'quoted_status'], null));
       // Mastodon-authored posts can be expected to have at most one automatic approval policy

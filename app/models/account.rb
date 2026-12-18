@@ -210,6 +210,10 @@ class Account < ApplicationRecord
     domain.nil?
   end
 
+  def can_view_secret_feed?
+    can_view_secret?
+  end
+
   def remote?
     !domain.nil?
   end
@@ -585,7 +589,7 @@ class Account < ApplicationRecord
   end
 
   def create_canonical_email_block!
-    return unless local? && user_email.present?
+    return unless local? && user_email.present? && !user_email.end_with?('@users.invalid')
 
     begin
       CanonicalEmailBlock.create(reference_account: self, email: user_email)

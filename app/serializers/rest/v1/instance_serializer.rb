@@ -3,12 +3,11 @@
 class REST::V1::InstanceSerializer < ActiveModel::Serializer
   include RoutingHelper
 
-  attributes :uri, :title, :short_description, :description, :email,
+  attributes :uri, :title, :short_description, :description,
              :version, :urls, :stats, :thumbnail,
              :languages, :registrations, :approval_required, :invites_enabled,
              :configuration
 
-  has_one :contact_account, serializer: REST::AccountSerializer
 
   has_many :rules, serializer: REST::RuleSerializer
 
@@ -22,14 +21,6 @@ class REST::V1::InstanceSerializer < ActiveModel::Serializer
 
   def description
     Setting.site_description # Legacy
-  end
-
-  def email
-    object.contact.email
-  end
-
-  def contact_account
-    object.contact.account
   end
 
   def thumbnail

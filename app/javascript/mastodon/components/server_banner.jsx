@@ -8,7 +8,6 @@ import { NavLink } from 'react-router-dom';
 import { connect } from 'react-redux';
 
 import { fetchServer } from 'mastodon/actions/server';
-import { Account } from 'mastodon/components/account';
 import { ServerHeroImage } from 'mastodon/components/server_hero_image';
 import { ShortNumber } from 'mastodon/components/short_number';
 import { Skeleton } from 'mastodon/components/skeleton';
@@ -70,11 +69,6 @@ class ServerBanner extends PureComponent {
         </div>
 
         <div className='server-banner__meta'>
-          <div className='server-banner__meta__column'>
-            <h4><FormattedMessage id='server_banner.administered_by' defaultMessage='Administered by:' /></h4>
-
-            <Account id={server.item?.contact.account?.id} size={36} minimal />
-          </div>
 
           <div className='server-banner__meta__column'>
             <h4><FormattedMessage id='server_banner.server_stats' defaultMessage='Server stats:' /></h4>

@@ -3,6 +3,7 @@
 class StatusPolicy < ApplicationPolicy
   def show?
     return false if author.unavailable?
+    return false if record.secret? && !can_view_secret?
 
     if requires_mention?
       owned? || mention_exists?
@@ -36,6 +37,10 @@ class StatusPolicy < ApplicationPolicy
   end
 
   private
+
+  def can_view_secret?
+    owned? || (current_account.present? && current_account.can_view_secret_feed?)
+  end
 
   def requires_mention?
     record.direct_visibility? || record.limited_visibility?

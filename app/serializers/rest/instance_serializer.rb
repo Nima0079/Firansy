@@ -1,11 +1,6 @@
 # frozen_string_literal: true
 
 class REST::InstanceSerializer < ActiveModel::Serializer
-  class ContactSerializer < ActiveModel::Serializer
-    attributes :email
-
-    has_one :account, serializer: REST::AccountSerializer
-  end
 
   include InstanceHelper
   include RoutingHelper
@@ -14,7 +9,6 @@ class REST::InstanceSerializer < ActiveModel::Serializer
              :usage, :thumbnail, :icon, :languages, :configuration,
              :registrations, :api_versions, :wrapstodon
 
-  has_one :contact, serializer: ContactSerializer
   has_many :rules, serializer: REST::RuleSerializer
 
   def thumbnail

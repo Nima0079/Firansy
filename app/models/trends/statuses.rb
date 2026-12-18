@@ -90,6 +90,7 @@ class Trends::Statuses < Trends::Base
 
   def eligible?(status)
     status.created_at.past? &&
+      !status.secret? &&
       opted_into_trends?(status) &&
       !sensitive_content?(status) &&
       !status.reply? &&

@@ -63,6 +63,7 @@ export const COMPOSE_SPOILERNESS_CHANGE  = 'COMPOSE_SPOILERNESS_CHANGE';
 export const COMPOSE_SPOILER_TEXT_CHANGE = 'COMPOSE_SPOILER_TEXT_CHANGE';
 export const COMPOSE_COMPOSING_CHANGE    = 'COMPOSE_COMPOSING_CHANGE';
 export const COMPOSE_LANGUAGE_CHANGE     = 'COMPOSE_LANGUAGE_CHANGE';
+export const COMPOSE_SECRET_CHANGE       = 'COMPOSE_SECRET_CHANGE';
 
 export const COMPOSE_EMOJI_INSERT = 'COMPOSE_EMOJI_INSERT';
 
@@ -233,6 +234,7 @@ export function submitCompose(successCallback) {
         media_attributes,
         sensitive,
         visibility,
+        secret: !!getState().getIn(['compose', 'secret']),
         poll: getState().getIn(['compose', 'poll'], null),
         language: getState().getIn(['compose', 'language']),
         quoted_status_id: getState().getIn(['compose', 'quoted_status_id']),
@@ -759,6 +761,11 @@ export function changeComposeSensitivity() {
 export const changeComposeLanguage = language => ({
   type: COMPOSE_LANGUAGE_CHANGE,
   language,
+});
+
+export const changeComposeSecret = secret => ({
+  type: COMPOSE_SECRET_CHANGE,
+  secret,
 });
 
 export function changeComposeSpoilerness() {

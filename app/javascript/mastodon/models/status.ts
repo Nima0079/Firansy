@@ -23,6 +23,7 @@ import type {
   ApiPreviewCardAuthorJSON,
   ApiPreviewCardJSON,
   ApiStatusHistoryJSON,
+  ApiStatusReactionJSON,
   ApiStatusTranslationJSON,
   ApiTagJSON,
   StatusVisibility,
@@ -69,6 +70,7 @@ export interface StatusShape {
   emojis: Pick<ApiCustomEmojiJSON, 'shortcode' | 'static_url' | 'url'>[];
   media_attachments: MediaAttachmentShape[];
   mentions: ApiMentionJSON[];
+  reactions: ApiStatusReactionJSON[];
   poll?: string;
   quote?: QuotedStatus;
   reblog?: string;
@@ -86,6 +88,7 @@ export interface StatusShape {
   reblogs_count: number;
   replies_count: number;
   visibility: StatusVisibility;
+  secret: boolean;
 }
 export type AccountStatusShape = Omit<StatusShape, 'account'> & {
   account: AccountShapeFull;

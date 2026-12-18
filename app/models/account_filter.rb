@@ -8,8 +8,6 @@ class AccountFilter
     username
     by_domain
     display_name
-    email
-    ip
     invited_by
     order
   ).freeze
@@ -23,7 +21,7 @@ class AccountFilter
   end
 
   def results
-    scope = Account.includes(:account_stat, user: [:ips, :invite_request]).without_instance_actor
+    scope = Account.includes(:account_stat, user: [:invite_request]).without_instance_actor
 
     relevant_params.each do |key, value|
       next if IGNORED_PARAMS.include?(key.to_s)
@@ -60,10 +58,6 @@ class AccountFilter
       Account.matches_username(value.to_s.strip.delete_prefix('@'))
     when 'display_name'
       Account.matches_display_name(value.to_s.strip)
-    when 'email'
-      accounts_with_users.merge(User.matches_email(value.to_s.strip))
-    when 'ip'
-      valid_ip?(value) ? accounts_with_users.merge(User.matches_ip(value).group(users: [:id], accounts: [:id])) : Account.none
     when 'invited_by'
       invited_by_scope(value)
     when 'order'
@@ -124,11 +118,5 @@ class AccountFilter
 
   def accounts_with_users
     Account.left_joins(:user)
-  end
-
-  def valid_ip?(value)
-    IPAddr.new(value.to_s) && true
-  rescue IPAddr::InvalidAddressError
-    false
   end
 end

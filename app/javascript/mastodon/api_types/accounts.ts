@@ -72,6 +72,8 @@ export interface BaseApiAccountJSON {
   hide_collections: boolean;
   email_subscriptions?: boolean;
   invalid_handle?: boolean;
+  badge?: string | null;
+  can_view_secret?: boolean;
 }
 
 // See app/serializers/rest/muted_account_serializer.rb

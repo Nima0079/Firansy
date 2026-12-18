@@ -8,13 +8,14 @@ class REST::StatusSerializer < ActiveModel::Serializer
   attributes :id, :created_at, :in_reply_to_id, :in_reply_to_account_id,
              :sensitive, :spoiler_text, :visibility, :language,
              :uri, :url, :replies_count, :reblogs_count,
-             :favourites_count, :quotes_count, :edited_at
+             :favourites_count, :quotes_count, :edited_at, :secret
 
   attribute :favourited, if: :current_user?
   attribute :reblogged, if: :current_user?
   attribute :muted, if: :current_user?
   attribute :bookmarked, if: :current_user?
   attribute :pinned, if: :pinnable?
+  attribute :reactions
   has_many :filtered, serializer: REST::FilterResultSerializer, if: :current_user?
 
   attribute :content, unless: :source_requested?
@@ -169,6 +170,16 @@ class REST::StatusSerializer < ActiveModel::Serializer
 
   def tagged_collections
     object.tagged_objects.filter_map { |tagged_object| tagged_object.object if tagged_object.ap_type == 'FeaturedCollection' }
+  end
+
+  def reactions
+    object.reactions.group_by(&:name).map do |name, list|
+      {
+        name: name,
+        count: list.size,
+        me: current_user? && list.any? { |reaction| reaction.account_id == current_user.account_id },
+      }
+    end
   end
 
   def quote_approval

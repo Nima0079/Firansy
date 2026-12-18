@@ -28,7 +28,7 @@
                       options_for_select([[t('relationships.most_recent'), 'recent'], [t('relationships.last_active'), 'active']], params[:order])
 
   .fields-group
-    - %i(username by_domain display_name email ip).each do |key|
+    - %i(username by_domain display_name).each do |key|
       - next if key == :by_domain && params[:origin] != 'remote'
 
       .input.string.optional

@@ -25,12 +25,7 @@
             %small= t('accounts.last_active')
           %td.accounts-table__extra
             - if account.local?
-              - if account.user_email
-                = link_to account.user_email_domain, admin_accounts_path(email: "%@#{account.user_email_domain}"), title: account.user_email
-              - else
-                \-
-              %br/
-              %samp.ellipsized-ip= relevant_account_ip(account, params[:ip])
+              = account.username
     - if !account.unavailable? && account.user_pending? && account.user&.invite_request&.text.present?
       .batch-table__row__content__quote
         %p= account.user&.invite_request&.text

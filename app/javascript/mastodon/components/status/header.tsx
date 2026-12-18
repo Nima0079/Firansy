@@ -7,6 +7,8 @@ import { Link } from 'react-router-dom';
 
 import { PushPinIcon } from '@phosphor-icons/react';
 
+import LockIcon from '@/material-icons/400-24px/lock.svg?react';
+
 import { useAccount } from '@/mastodon/hooks/useAccount';
 import { useCurrentAccountId } from '@/mastodon/hooks/useAccountId';
 import type { AccountStatusShape } from '@/mastodon/models/status';
@@ -27,7 +29,7 @@ import { accountStatusLinkProps, statusLink } from './utils';
 interface StatusHeaderProps {
   status: Pick<
     AccountStatusShape,
-    'id' | 'account' | 'created_at' | 'edited_at' | 'visibility' | 'mentions'
+    'id' | 'account' | 'created_at' | 'edited_at' | 'visibility' | 'mentions' | 'secret'
   >;
   className?: string;
   featured?: boolean;
@@ -81,6 +83,15 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
               defaultMessage='Pinned'
             />
           }
+        />
+      )}
+
+      {status.secret && (
+        <Badge
+          className={classes.secretBadge}
+          variant='accent'
+          icon={<Icon id='lock' icon={LockIcon} />}
+          label={<FormattedMessage id='status.secret' defaultMessage='Secret' />}
         />
       )}
     </header>

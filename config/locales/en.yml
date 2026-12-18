@@ -57,6 +57,8 @@ en:
     accounts:
       add_email_domain_block: Block email domain
       approve: Approve
+      approved: Approved
+      status: Status
       approved_msg: Successfully approved %{username}'s sign-up application
       are_you_sure: Are you sure?
       avatar: Avatar
@@ -1724,6 +1726,8 @@ en:
     set_new_password: Set new password
     setup:
       correct_email: Correct address
+      pending_approval_html: Your account is pending approval by our staff. You will be able to log in once an administrator approves your username.
+      pending_approval_title: Account pending approval
       email_below_hint_html: Check your spam folder, or request another one. You can correct your email address if it's wrong.
       email_settings_hint_html: Click the link we sent to %{email} to begin using Mastodon. We'll wait right here.
       email_settings_hint_wait_html: Your application is being reviewed. You should soon receive a mail on %{email}. Once you do, click the link to begin using Mastodon. We'll wait right here.
@@ -1744,7 +1748,7 @@ en:
       account_status: Account status
       confirming: Waiting for email confirmation to be completed.
       functional: Your account is fully operational.
-      pending: Your application is pending review by our staff. This may take some time. You will receive an email if your application is approved.
+      pending: Your application is pending review by our staff. This may take some time.
       redirecting_to: Your account is inactive because it is currently redirecting to %{acct}.
       self_destruct: As %{domain} is closing down, you will only get limited access to your account.
       view_strikes: View past strikes against your account

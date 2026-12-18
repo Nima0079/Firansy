@@ -107,6 +107,20 @@ module Admin
       redirect_to admin_account_path(@account.id), notice: I18n.t('admin.accounts.redownloaded_msg', username: @account.acct)
     end
 
+    def update_badge
+      authorize @account, :update_badge?
+      badge = params[:badge].presence
+      badge = nil unless %w(verified staff organization owner security).include?(badge)
+      @account.update!(badge: badge)
+      redirect_to admin_account_path(@account.id), notice: 'Badge updated'
+    end
+
+    def update_secret_access
+      authorize @account, :update_secret_access?
+      @account.update!(can_view_secret: params[:can_view_secret].to_s == '1')
+      redirect_to admin_account_path(@account.id), notice: 'Secret feed access updated'
+    end
+
     def unblock_email
       authorize @account, :unblock_email?
 

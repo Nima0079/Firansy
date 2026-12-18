@@ -2718,3 +2718,20 @@ table.providers {
     font-weight: bold;
   }
 }
+
+
+.badge-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .input {
+    margin-bottom: 0;
+    flex: 0 1 260px;
+    min-width: 180px;
+  }
+
+  .input.select .label_input__wrapper {
+    width: 100%;
+  }
+}

@@ -22,8 +22,8 @@
                   autofocus: true,
                   required: true,
                   hint: false,
-                  input_html: { 'aria-label': t('simple_form.labels.defaults.email') },
-                  label: t('simple_form.labels.defaults.email'),
+                  input_html: { 'aria-label': t('simple_form.labels.defaults.username_or_email'), autocomplete: 'username' },
+                  label: t('simple_form.labels.defaults.username_or_email'),
                   wrapper: :with_label
     .fields-group
       = f.input :password,

@@ -375,3 +375,30 @@ textarea.textarea {
     font-weight: bold;
   }
 }
+
+
+.secretToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    accent-color: var(--color-bg-brand-base);
+    margin: 0;
+    cursor: pointer;
+  }
+
+  &:has(input:checked) {
+    color: var(--color-text-brand);
+    border-color: var(--color-border-brand);
+    background: color-mix(in srgb, var(--color-bg-brand-base) 15%, transparent);
+  }
+}

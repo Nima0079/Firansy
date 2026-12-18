@@ -57,6 +57,20 @@
               = table_link_to 'check', t('admin.accounts.follow_recommendations.unsuppress'), admin_account_follow_recommendations_suppression_path(@account.id), method: :delete, data: { confirm: t('admin.accounts.are_you_sure') }
             - elsif can?(:suppress, :follow_recommendation)
               = table_link_to 'close', t('admin.accounts.follow_recommendations.suppress'), admin_account_follow_recommendations_suppression_path(@account.id), method: :post, data: { confirm: t('admin.accounts.are_you_sure') }
+        %tr
+          %th Badge
+          %td= @account.badge.presence || 'None'
+          %td
+            = simple_form_for :account, url: update_badge_admin_account_path(@account.id), method: :post, html: { class: 'simple_form badge-form' } do |f|
+              = f.input :badge, as: :select, collection: [['None', ''], ['Verified (blue)', 'verified'], ['Admin / Staff (green)', 'staff'], ['Organization / Media (yellow)', 'organization'], ['Owner (gray)', 'owner'], ['Security team (dark green)', 'security']], selected: @account.badge, label: false, include_blank: false, wrapper: :with_label, input_html: { name: 'badge', class: 'select' }
+              = f.button :button, 'Save', type: :submit
+        %tr
+          %th Secret Feeds access
+          %td= @account.can_view_secret? ? 'Granted' : 'Not granted'
+          %td
+            = form_tag update_secret_access_admin_account_path(@account.id), method: :post do
+              = hidden_field_tag :can_view_secret, @account.can_view_secret? ? '0' : '1'
+              = submit_tag(@account.can_view_secret? ? 'Revoke' : 'Grant', class: 'button')
 
   = render 'admin/accounts/buttons', account: @account, deletion_request: @deletion_request
 

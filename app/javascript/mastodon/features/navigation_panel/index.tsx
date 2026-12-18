@@ -8,24 +8,23 @@ import {
   GavelIcon,
   ShieldStarIcon,
   CompassIcon,
-  MagnifyingGlassIcon,
   UserPlusIcon,
 } from '@phosphor-icons/react';
 
 import { Callout } from '@/mastodon/components/callout/redesign';
-import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useIdentity } from '@/mastodon/identity_context';
-import { disabledAccountId, trendsEnabled } from '@/mastodon/initial_state';
+import { disabledAccountId, me, trendsEnabled } from '@/mastodon/initial_state';
+import LockIcon from '@/material-icons/400-24px/lock.svg?react';
 import { transientSingleColumn } from '@/mastodon/is_mobile';
 import {
   canManageReports,
   canViewAdminDashboard,
 } from '@/mastodon/permissions';
 import { invokeVirtualIosKeyboard } from '@/mastodon/utils/invoke_virtual_ios_keyboard';
+import { useAppSelector } from '@/mastodon/store';
 
 import { CollapsedNavigationPanel } from './collapsed';
-import { FooterLinks } from './footer_links';
 import { NavigationHeader } from './header';
 import {
   useCustomFeeds,
@@ -93,6 +92,9 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
 }) => {
   const intl = useIntl();
   const { signedIn, permissions } = useIdentity();
+  const canViewSecret = useAppSelector((state) =>
+    state.accounts.getIn([me, 'can_view_secret'], false),
+  );
 
   const isManager = canManageReports(permissions);
   const isAdmin = canViewAdminDashboard(permissions);
@@ -149,6 +151,14 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
           <ul className={classes.list}>
             {explore}
             {publicFeeds}
+            {canViewSecret && (
+              <NavigationLink to='/secret' icon={LockIcon}>
+                <FormattedMessage
+                  id='navigation_bar.secret_feeds'
+                  defaultMessage='Secret Feeds'
+                />
+              </NavigationLink>
+            )}
             <NavigationLink to='/bookmarks' icon={BookmarkSimpleIcon}>
               <FormattedMessage
                 id='navigation_bar.saved_posts'
@@ -249,9 +259,6 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
             )}
           </ul>
 
-          <footer className={classes.footer}>
-            <FooterLinks multiColumn={multiColumn} />
-          </footer>
         </>
       )}
       {!signedIn && (
@@ -263,29 +270,11 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
                 defaultMessage='About'
               />
             </NavigationLink>
-            {explore ?? (
-              <NavigationLink
-                to={{
-                  pathname: '/search',
-                  state: { focusTarget: FOCUS_TARGET.SEARCH },
-                }}
-                icon={MagnifyingGlassIcon}
-                onClick={handleSearchLinkClick}
-              >
-                <FormattedMessage
-                  id='tabs_bar.search'
-                  defaultMessage='Search'
-                />
-              </NavigationLink>
-            )}
             {publicFeeds}
           </ul>
           <div className={classes.loggedOutContent}>
             {disabledAccountId ? <DisabledAccountBanner /> : <LoggedOutInfo />}
           </div>
-          <footer className={classes.footer}>
-            <FooterLinks multiColumn={multiColumn} />
-          </footer>
         </>
       )}
       <div

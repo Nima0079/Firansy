@@ -80,7 +80,6 @@ class User < ApplicationRecord
   has_many :login_activities, inverse_of: :user, dependent: :destroy
   has_many :markers, inverse_of: :user, dependent: :destroy
   has_many :webauthn_credentials, dependent: :destroy
-  has_many :ips, class_name: 'UserIp', inverse_of: :user, dependent: nil
 
   has_one :invite_request, class_name: 'UserInviteRequest', inverse_of: :user, dependent: :destroy
   accepts_nested_attributes_for :invite_request, reject_if: ->(attributes) { attributes['text'].blank? && !Setting.require_invite_text }
@@ -89,7 +88,7 @@ class User < ApplicationRecord
   validates :email, presence: true, email_address: true, length: { maximum: 320 }
   validates :email, email_mx: { attempt_ip: :sign_up_ip }, if: :validate_email_dns?
 
-  validates_with UserEmailValidator, if: -> { (ENV['EMAIL_DOMAIN_LISTS_APPLY_AFTER_CONFIRMATION'] == 'true' || !confirmed?) && will_save_change_to_email? }
+  validates_with UserEmailValidator, if: -> { (ENV['EMAIL_DOMAIN_LISTS_APPLY_AFTER_CONFIRMATION'] == 'true' || !confirmed?) && will_save_change_to_email? && !placeholder_email? }
   validates :agreement, acceptance: { allow_nil: false, accept: [true, 'true', '1'] }, on: :create
 
   # Honeypot/anti-spam fields
@@ -109,10 +108,11 @@ class User < ApplicationRecord
   scope :disabled, -> { where(disabled: true) }
   scope :active, -> { confirmed.signed_in_recently.account_available }
   scope :matches_email, ->(value) { where(arel_table[:email].matches("#{value}%")) }
-  scope :matches_ip, ->(value) { left_joins(:ips).merge(UserIp.contained_by(value)).group(users: [:id]) }
 
   before_validation :sanitize_role
+  before_validation :ensure_placeholder_email, on: :create
   before_create :set_approved, prepend: true # Must be called before Devise callbacks
+  before_create :skip_email_confirmation_for_new_users
   before_create :set_age_verified_at
   after_create :increment_invite_uses
   after_commit :send_pending_devise_notifications
@@ -148,12 +148,38 @@ class User < ApplicationRecord
     Rails.env.local?
   end
 
+  def self.find_for_authentication(tainted_conditions)
+    conditions = tainted_conditions.to_h.symbolize_keys
+    login = conditions[:email].to_s.strip
+
+    if login.present? && !login.include?('@')
+      joins(:account).find_by(accounts: { username: login.downcase })
+    else
+      super(conditions)
+    end
+  end
+
   def role
     if role_id.nil?
       UserRole.everyone
     else
       super
     end
+  end
+
+  def placeholder_email?
+    email.to_s.end_with?('@users.invalid')
+  end
+
+  def ensure_placeholder_email
+    return if email.present?
+
+    username = account&.username.presence
+    self.email = "#{username}@users.invalid" if username
+  end
+
+  def skip_email_confirmation_for_new_users
+    skip_confirmation!
   end
 
   def invited?
@@ -421,6 +447,8 @@ class User < ApplicationRecord
   protected
 
   def send_devise_notification(notification, *args, **kwargs)
+    return true if placeholder_email?
+
     # This method can be called in `after_update` and `after_commit` hooks,
     # but we must make sure the mailer is actually called *after* commit,
     # otherwise it may work on stale data. To do this, figure out if we are
@@ -459,14 +487,8 @@ class User < ApplicationRecord
   end
 
   def set_approved
-    self.approved = begin
-      if requires_approval?
-        false
-      else
-        open_registrations? || valid_bypassing_invitation? || external?
-      end
-    end
-
+    # New local sign-ups are always reviewed by an administrator by username.
+    self.approved = external? || valid_bypassing_invitation?
     self.disabled ||= !approved && Setting.postpone_confirmation_emails
   end
 
@@ -535,7 +557,7 @@ class User < ApplicationRecord
     BootstrapTimelineWorker.perform_async(account_id)
     ActivityTracker.increment('activity:accounts:local')
     ActivityTracker.record('activity:logins', id)
-    UserMailer.welcome(self).deliver_later(wait: 1.hour)
+    UserMailer.welcome(self).deliver_later(wait: 1.hour) unless placeholder_email?
     TriggerWebhookWorker.perform_async('account.approved', 'Account', account_id)
   end
 
@@ -563,7 +585,7 @@ class User < ApplicationRecord
   end
 
   def validate_email_dns?
-    email_changed? && !external? && !self.class.skip_mx_check?
+    email_changed? && !external? && !self.class.skip_mx_check? && !placeholder_email?
   end
 
   def validate_role_elevation

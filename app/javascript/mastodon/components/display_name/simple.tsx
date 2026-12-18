@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, FC } from 'react';
 
 import { EmojiHTML } from '../emoji/html';
 
+import { AccountBadge } from './badge';
 import type { DisplayNameProps } from './index';
 
 export const DisplayNameSimple: FC<
@@ -19,6 +20,7 @@ export const DisplayNameSimple: FC<
         htmlString={account.display_name_html}
         extraEmojis={account.emojis}
       />
+      <AccountBadge badge={account.badge} />
     </bdi>
   );
 };

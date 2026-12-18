@@ -8,7 +8,6 @@ import { MobileNavigation } from '@/mastodon/features/navigation_panel/mobile_na
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useStorageState } from '@/mastodon/hooks/useStorage';
 import { useIdentity } from '@/mastodon/identity_context';
-import { Footer } from 'mastodon/features/custom_homepage/components/footer';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 
@@ -45,7 +44,6 @@ export const ColumnsArea: React.FC<{
         <div className={classes.main}>
           <div>{children}</div>
 
-          <Footer />
         </div>
       </div>
     );

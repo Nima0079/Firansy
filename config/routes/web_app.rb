@@ -29,6 +29,7 @@
   /public/remote
   /publish
   /search
+  /secret
   /start/(*any)
   /statuses/(*any)
   /overview

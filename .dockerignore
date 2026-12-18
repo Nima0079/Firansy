@@ -28,3 +28,12 @@ storybook-static
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Broken symlinks until assets are precompiled (recreated in Dockerfile)
+public/500.html
+public/sw.js
+public/sw.js.map
+
+# Compose files and helper scripts are not needed inside the image
+build.sh
+docker-compose*.yml

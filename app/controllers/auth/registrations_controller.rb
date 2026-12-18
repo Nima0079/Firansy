@@ -76,7 +76,7 @@ class Auth::RegistrationsController < Devise::RegistrationsController
 
   def configure_sign_up_params
     devise_parameter_sanitizer.permit(:sign_up) do |user_params|
-      user_params.permit({ account_attributes: [:username, :display_name], invite_request_attributes: [:text] }, :email, :password, :password_confirmation, :invite_code, :agreement, :website, :confirm_password, :date_of_birth)
+      user_params.permit({ account_attributes: [:username, :display_name], invite_request_attributes: [:text] }, :password, :password_confirmation, :invite_code, :agreement, :website, :confirm_password, :date_of_birth)
     end
   end
 
@@ -84,7 +84,7 @@ class Auth::RegistrationsController < Devise::RegistrationsController
     last_url = stored_location_for(:user)
     return last_url if last_url.present? && Rails.application.routes.recognize_path(last_url)[:controller] == 'oauth/authorizations'
 
-    auth_setup_path
+    resource.pending? ? auth_setup_path : root_path
   end
 
   def after_sign_in_path_for(_resource)

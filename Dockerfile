@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.28
 
 # This file is designed for production server deployment, not local development work
 # For a containerized local dev environment, see: https://github.com/mastodon/mastodon/blob/main/docs/DEVELOPMENT.md#docker
@@ -388,7 +387,14 @@ COPY --from=libvips /usr/local/libvips/bin /usr/local/bin
 COPY --from=libvips /usr/local/libvips/lib /usr/local/lib
 # Copy ffpmeg components to layer
 COPY --from=ffmpeg /usr/local/ffmpeg/bin /usr/local/bin
+
 COPY --from=ffmpeg /usr/local/ffmpeg/lib /usr/local/lib
+
+# Recreate public symlinks excluded from the build context
+RUN \
+  ln -sf assets/500.html /opt/mastodon/public/500.html; \
+  ln -sf packs/sw.js /opt/mastodon/public/sw.js; \
+  ln -sf packs/sw.js.map /opt/mastodon/public/sw.js.map;
 
 RUN \
   ldconfig; \

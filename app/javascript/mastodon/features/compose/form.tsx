@@ -3,7 +3,8 @@ import { useCallback, useEffect, useId } from 'react';
 
 import classNames from 'classnames';
 
-import { insertEmojiCompose } from '@/mastodon/actions/compose';
+import { changeComposeSecret, insertEmojiCompose } from '@/mastodon/actions/compose';
+import { me } from '@/mastodon/initial_state';
 import type { OnEmojiPick } from '@/mastodon/components/emoji/picker';
 import { normalizeKey } from '@/mastodon/components/hotkeys/utils';
 import {
@@ -45,6 +46,11 @@ export const ComposeForm: React.FC<
   ...props
 }) => {
   const visibility = useAppSelector(selectComposePrivacy);
+  const secret = useAppSelector((state) => !!state.compose.get('secret'));
+  const canViewSecret = useAppSelector((state) =>
+    state.accounts.getIn([me, 'can_view_secret'], false),
+  );
+  const dispatch = useAppDispatch();
 
   const { onEmojiPick, onSubmit } = useComposeHandlers({
     redirectOnSuccess,
@@ -70,6 +76,17 @@ export const ComposeForm: React.FC<
 
       <div className={classes.toolbar}>
         <ComposeVisibility className={classes.flexGrowWrap} />
+
+        {canViewSecret && (
+          <label className={classes.secretToggle} title='Mark this post as secret'>
+            <input
+              type='checkbox'
+              checked={secret}
+              onChange={(event) => dispatch(changeComposeSecret(event.target.checked))}
+            />
+            Secret
+          </label>
+        )}
 
         <LanguageButton />
 

@@ -44,6 +44,16 @@ export const STATUS_TRANSLATE_SUCCESS = 'STATUS_TRANSLATE_SUCCESS';
 export const STATUS_TRANSLATE_FAIL    = 'STATUS_TRANSLATE_FAIL';
 export const STATUS_TRANSLATE_UNDO    = 'STATUS_TRANSLATE_UNDO';
 
+export const STATUS_REACTIONS_UPDATE = 'STATUS_REACTIONS_UPDATE';
+
+export function toggleReaction(statusId, name) {
+  return (dispatch) => {
+    return api().post(`/api/v1/statuses/${statusId}/reactions`, { name }).then(response => {
+      dispatch({ type: STATUS_REACTIONS_UPDATE, id: statusId, reactions: response.data });
+    });
+  };
+}
+
 const messages = defineMessages({
   deleteSuccess: { id: 'status.delete.success', defaultMessage: 'Post deleted' },
 });

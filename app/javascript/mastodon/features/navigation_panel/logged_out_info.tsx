@@ -9,14 +9,10 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { openModal } from '@/mastodon/actions/modal';
 import { fetchServer } from '@/mastodon/actions/server';
 import type { ApiInstanceJSON } from '@/mastodon/api_types/instance';
-import { Avatar } from '@/mastodon/components/avatar';
 import { Button } from '@/mastodon/components/button';
 import { Callout } from '@/mastodon/components/callout/redesign';
-import { DisplayNameSimple } from '@/mastodon/components/display_name/simple';
-import { LockupLink, LockupWrapper } from '@/mastodon/components/lockup';
 import { ShortNumber } from '@/mastodon/components/short_number';
 import { Skeleton } from '@/mastodon/components/skeleton';
-import { useAccount } from '@/mastodon/hooks/useAccount';
 import {
   disabledAccountId,
   domain,
@@ -135,54 +131,25 @@ export const LoggedOutInfo: React.FC = () => {
 const ServerMeta: React.FC<{ serverItem: ApiInstanceJSON | undefined }> = ({
   serverItem,
 }) => {
-  const adminId = serverItem?.contact.account?.id;
-  const adminAccount = useAccount(adminId);
   const activeUserCount = serverItem?.usage.users.active_month;
 
-  if (!adminId && !activeUserCount) {
+  if (!activeUserCount) {
     return null;
   }
 
   return (
     <dl className={classes.meta}>
-      {adminId && adminAccount && (
-        <div>
-          <dt>
-            <FormattedMessage
-              id='server_banner.administered_by'
-              defaultMessage='Administered by:'
-            />
-          </dt>
-
-          <dd>
-            <LockupWrapper
-              icon={<Avatar account={adminAccount} size={20} />}
-              className={classes.adminLink}
-            >
-              <LockupLink
-                to={`/@${adminAccount.acct}`}
-                data-hover-card-account={adminId}
-                as='span' // changes lockup title element, not link
-              >
-                <DisplayNameSimple account={adminAccount} />
-              </LockupLink>
-            </LockupWrapper>
-          </dd>
-        </div>
-      )}
-      {activeUserCount && (
-        <div>
-          <dt>
-            <FormattedMessage
-              id='server_banner.active_users_title'
-              defaultMessage='Active users'
-            />
-          </dt>
-          <dd>
-            <ShortNumber value={activeUserCount} />
-          </dd>
-        </div>
-      )}
+      <div>
+        <dt>
+          <FormattedMessage
+            id='server_banner.active_users_title'
+            defaultMessage='Active users'
+          />
+        </dt>
+        <dd>
+          <ShortNumber value={activeUserCount} />
+        </dd>
+      </div>
     </dl>
   );
 };

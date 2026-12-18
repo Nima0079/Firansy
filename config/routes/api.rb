@@ -25,6 +25,7 @@ namespace :api, format: false do
           end
         end
 
+        resources :reactions, only: [:create]
         resource :favourite, only: :create
         post :unfavourite, to: 'favourites#destroy'
 
@@ -50,6 +51,7 @@ namespace :api, format: false do
       resource :home, only: :show, controller: :home
       resource :public, only: :show, controller: :public
       resource :link, only: :show, controller: :link
+      resource :secret, only: :show, controller: :secret
       resources :tag, only: :show
       resources :list, only: :show
     end

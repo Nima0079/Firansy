@@ -25,6 +25,12 @@ export interface ApiTagJSON {
   url: string;
 }
 
+export interface ApiStatusReactionJSON {
+  name: string;
+  count: number;
+  me: boolean;
+}
+
 export interface ApiMentionJSON {
   id: string;
   username: string;
@@ -90,6 +96,7 @@ export interface ApiStatusJSON {
   sensitive: boolean;
   spoiler_text?: string;
   visibility: StatusVisibility;
+  secret: boolean;
   language: string;
   uri: string;
   url: string;
@@ -114,6 +121,7 @@ export interface ApiStatusJSON {
   account: ApiAccountJSON;
   media_attachments: ApiMediaAttachmentJSON[];
   mentions: ApiMentionJSON[];
+  reactions: ApiStatusReactionJSON[];
 
   tags: ApiTagJSON[];
   emojis: ApiCustomEmojiJSON[];
