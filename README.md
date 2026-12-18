@@ -153,6 +153,7 @@ Containers share the host network namespace, so `localhost` inside the container
    ```bash
    bash build.sh --up-aapanel
    ```
+   The `web` container runs `rails db:prepare` automatically before starting Puma, and `streaming`/`sidekiq` wait until `web` is healthy.
 
 ### Notes for both modes
 
@@ -202,7 +203,8 @@ If the aaPanel server cannot reach the package mirrors during `docker build` (fo
 
 ```bash
 # On the build machine (Windows/WSL, linux/amd64)
-docker compose build web streaming
+docker build -t mastodon:local .
+docker build -t mastodon-streaming:local -f streaming/Dockerfile .
 docker save mastodon:local mastodon-streaming:local | gzip > mastodon-images.tar.gz
 ```
 

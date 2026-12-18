@@ -105,7 +105,8 @@ done
 
 if [[ "$BUILD_IMAGES" == "1" ]]; then
   echo "Building application images (${WEB_IMAGE}, ${STREAMING_IMAGE})..."
-  docker compose build web streaming
+  docker build -t "${WEB_IMAGE}" .
+  docker build -t "${STREAMING_IMAGE}" -f streaming/Dockerfile .
 else
   echo "Skipping image build (--no-build)."
 fi
@@ -143,11 +144,8 @@ case "$MODE" in
     echo "Make sure DB_HOST/REDIS_HOST in ${ENV_FILE} point to your external services."
     ;;
   --up-aapanel)
-    echo "Preparing database on aaPanel host (PostgreSQL/Redis via localhost)..."
-    "${COMPOSE_AAPANEL[@]}" run --rm web bundle exec rails db:prepare
-
     echo "Starting Mastodon (host network)..."
-    "${COMPOSE_AAPANEL[@]}" up -d
+    "${COMPOSE_AAPANEL[@]}" up -d --force-recreate
 
     echo
     echo "Mastodon is running at http://localhost:3000"

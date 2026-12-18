@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     network_mode: host
     env_file: .env.production
-    command: bundle exec puma -C config/puma.rb
+    command: sh -c "bundle exec rails db:prepare && exec bundle exec puma -C config/puma.rb"
     environment:
       - PORT=3000
       - BIND=127.0.0.1
@@ -29,6 +29,9 @@ services:
     network_mode: host
     env_file: .env.production
     command: node ./streaming/index.js
+    depends_on:
+      web:
+        condition: service_healthy
     environment:
       - PORT=4000
       - BIND=127.0.0.1
@@ -43,6 +46,9 @@ services:
     network_mode: host
     env_file: .env.production
     command: bundle exec sidekiq
+    depends_on:
+      web:
+        condition: service_healthy
     volumes:
       - mastodon-system:/mastodon/public/system
     healthcheck:
