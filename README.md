@@ -172,6 +172,31 @@ bash build.sh --up-external
 
 The script runs `rails db:prepare` against the external PostgreSQL and then starts Mastodon with Docker Compose.
 
+### Building on another machine and transferring images
+
+If the aaPanel server cannot reach the package mirrors during `docker build` (for example `apt-get` timeouts), build the images on a machine with good connectivity and transfer them:
+
+```bash
+# On the build machine (Windows/WSL, linux/amd64)
+docker compose build web streaming
+docker save mastodon:local mastodon-streaming:local | gzip > mastodon-images.tar.gz
+```
+
+Copy `mastodon-images.tar.gz` to the server, then load it:
+
+```bash
+gunzip -c mastodon-images.tar.gz | docker load
+docker images   # should show mastodon:local and mastodon-streaming:local
+```
+
+Then start without rebuilding:
+
+```bash
+bash build.sh --up-external --no-build
+```
+
+Make sure the build machine architecture matches the server (`uname -m` should be `x86_64` for `linux/amd64` images).
+
 ### 4. Create an admin account
 
 ```bash

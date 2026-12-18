@@ -87,10 +87,29 @@ ensure_env_file() {
 
 ensure_env_file
 
-echo "Building application images (${WEB_IMAGE}, ${STREAMING_IMAGE})..."
-docker compose build web streaming
+BUILD_IMAGES=1
+MODE=""
+for arg in "$@"; do
+  case "$arg" in
+    --no-build)
+      BUILD_IMAGES=0
+      ;;
+    *)
+      if [[ -z "$MODE" ]]; then
+        MODE="$arg"
+      fi
+      ;;
+  esac
+done
 
-case "${1:-}" in
+if [[ "$BUILD_IMAGES" == "1" ]]; then
+  echo "Building application images (${WEB_IMAGE}, ${STREAMING_IMAGE})..."
+  docker compose build web streaming
+else
+  echo "Skipping image build (--no-build)."
+fi
+
+case "$MODE" in
   --up)
     echo "Starting local PostgreSQL and Redis..."
     "${COMPOSE_LOCAL[@]}" up -d db redis
@@ -126,5 +145,6 @@ case "${1:-}" in
     echo "Images built."
     echo "Local run (with local PostgreSQL/Redis): ./build.sh --up"
     echo "Server/aaPanel run (external PostgreSQL/Redis): ./build.sh --up-external"
+    echo "Use already loaded images (skip build): ./build.sh --up-external --no-build"
     ;;
 esac
