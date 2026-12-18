@@ -102,36 +102,75 @@ This repository is a customized fork of Mastodon with additional features and lo
 
 This fork can run on an aaPanel server where PostgreSQL and Redis are managed by aaPanel on the host (outside Docker). Only the Mastodon application images are built and run in Docker.
 
-### Command
+Two network modes are available:
 
-```bash
-bash build.sh --up-external
-```
+| Mode | Compose file | Command | DB / Redis host | Web / Streaming |
+| --- | --- | --- | --- | --- |
+| Bridge (default) | `docker-compose.yml` | `bash build.sh --up-external` | `host.docker.internal` | `127.0.0.1:3001` / `127.0.0.1:4001` |
+| Host network | `docker-compose.aapanel.yml` | `bash build.sh --up-aapanel` | `localhost` | `127.0.0.1:3000` / `127.0.0.1:4000` |
 
-- `--up-external` builds the application images and starts `web`, `streaming` and `sidekiq` using `docker-compose.yml` only; it does **not** start PostgreSQL or Redis containers.
 - Do **not** use `--up` on aaPanel: `--up` also starts the local `db` and `redis` containers from `docker-compose.local.yml` (intended for local development).
 
-### 1. Prepare PostgreSQL and Redis in aaPanel
+### Mode A: Bridge network (`--up-external`)
 
-- Create a database (for example `mastodon_production`) and a user (for example `mastodon`) with a password in aaPanel.
-- Make both services reachable from Docker containers. The compose file maps `host.docker.internal` to the host gateway, so containers can connect to services running on the aaPanel host:
-  - **PostgreSQL:** set `listen_addresses = '*'` (or the Docker bridge IP) in `postgresql.conf`, add `host all all 172.16.0.0/12 md5` to `pg_hba.conf`, then restart PostgreSQL.
-  - **Redis:** set `bind 0.0.0.0` (or the Docker bridge IP) in `redis.conf`; optionally set `requirepass` and use `REDIS_PASSWORD` in `.env.production`, then restart Redis.
+Containers keep their own network and reach host services through `host.docker.internal` (mapped to the Docker gateway, usually `172.17.0.1`).
 
-### 2. Create `.env.production`
+1. Create a database (for example `mastodon_production`) and a user (for example `mastodon`) with a password in aaPanel.
+2. Make PostgreSQL and Redis listen on the Docker gateway address:
+   - **PostgreSQL:** set `listen_addresses = 'localhost,172.17.0.1'` (or `'*'`) in `postgresql.conf`, add `host all all 172.16.0.0/12 md5` to `pg_hba.conf`, then restart PostgreSQL.
+   - **Redis:** set `bind 127.0.0.1 172.17.0.1` in `redis.conf`; optionally set `requirepass` and use `REDIS_PASSWORD` in `.env.production`, then restart Redis.
+3. In `.env.production`:
+   ```env
+   LOCAL_DOMAIN=localhost:3001
+   LOCAL_HTTPS=false
+   STREAMING_API_BASE_URL=ws://localhost:4001
+   REDIS_HOST=host.docker.internal
+   REDIS_PORT=6379
+   DB_HOST=host.docker.internal
+   DB_PORT=5432
+   ```
+4. Start:
+   ```bash
+   bash build.sh --up-external
+   ```
 
-Place a `.env.production` file in the project root. Example for localhost mode on aaPanel:
+### Mode B: Host network (`--up-aapanel`)
+
+Containers share the host network namespace, so `localhost` inside the container is the aaPanel host itself. No changes to PostgreSQL/Redis bind addresses are needed; they can keep listening on `127.0.0.1`.
+
+1. Create a database and user in aaPanel.
+2. In `.env.production`:
+   ```env
+   LOCAL_DOMAIN=localhost:3000
+   LOCAL_HTTPS=false
+   STREAMING_API_BASE_URL=ws://localhost:4000
+   REDIS_HOST=localhost
+   REDIS_PORT=6379
+   DB_HOST=localhost
+   DB_PORT=5432
+   ```
+3. Start:
+   ```bash
+   bash build.sh --up-aapanel
+   ```
+
+### Notes for both modes
+
+- Web and streaming bind to `127.0.0.1` on the host, so use an aaPanel reverse proxy (or SSH tunnel) to access them remotely.
+- If you access the site from another machine, replace `localhost` in `LOCAL_DOMAIN` and `STREAMING_API_BASE_URL` with the server IP or domain.
+- Keep the secret, encryption and VAPID values unchanged after the first run.
+- Example `.env.production`:
 
 ```env
-LOCAL_DOMAIN=localhost:3001
+LOCAL_DOMAIN=localhost:3000
 LOCAL_HTTPS=false
-STREAMING_API_BASE_URL=ws://localhost:4001
+STREAMING_API_BASE_URL=ws://localhost:4000
 
-REDIS_HOST=host.docker.internal
+REDIS_HOST=localhost
 REDIS_PORT=6379
 # REDIS_PASSWORD=
 
-DB_HOST=host.docker.internal
+DB_HOST=localhost
 DB_PORT=5432
 DB_USER=mastodon
 DB_NAME=mastodon_production
@@ -157,21 +196,6 @@ IP_RETENTION_PERIOD=31556952
 SESSION_RETENTION_PERIOD=31556952
 ```
 
-Notes:
-
-- If `.env.production` does not exist, `build.sh` creates one for local Docker mode and generates secrets automatically. On aaPanel, create/edit it manually with the values above (you can copy your existing `.env.production` and change `DB_*`, `REDIS_*`, `LOCAL_DOMAIN` and `STREAMING_API_BASE_URL`).
-- Keep the secret, encryption and VAPID values unchanged after the first run.
-- If the site will be opened from another machine (not from the server itself), replace `localhost` in `LOCAL_DOMAIN` and `STREAMING_API_BASE_URL` with the server IP or domain, or use a reverse proxy in aaPanel.
-- The compose file binds ports to `127.0.0.1` (`WEB_PORT`, default `3001`; `STREAMING_PORT`, default `4001`), so use an aaPanel reverse proxy or SSH tunnel to access it remotely.
-
-### 3. Build and start
-
-```bash
-bash build.sh --up-external
-```
-
-The script runs `rails db:prepare` against the external PostgreSQL and then starts Mastodon with Docker Compose.
-
 ### Building on another machine and transferring images
 
 If the aaPanel server cannot reach the package mirrors during `docker build` (for example `apt-get` timeouts), build the images on a machine with good connectivity and transfer them:
@@ -192,15 +216,24 @@ docker images   # should show mastodon:local and mastodon-streaming:local
 Then start without rebuilding:
 
 ```bash
-bash build.sh --up-external --no-build
+bash build.sh --up-external --no-build   # bridge mode
+bash build.sh --up-aapanel --no-build    # host-network mode
 ```
 
 Make sure the build machine architecture matches the server (`uname -m` should be `x86_64` for `linux/amd64` images).
 
-### 4. Create an admin account
+### Create an admin account
+
+Bridge mode:
 
 ```bash
 docker compose -f docker-compose.yml exec web bundle exec tootctl accounts create admin --email=admin@example.com --confirmed --role=Admin
+```
+
+Host-network mode:
+
+```bash
+docker compose -f docker-compose.aapanel.yml exec web bundle exec tootctl accounts create admin --email=admin@example.com --confirmed --role=Admin
 ```
 
 > Note: email is not used for registration or login in this fork, but the `tootctl accounts create` command still requires an `--email` argument.

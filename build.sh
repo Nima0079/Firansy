@@ -11,6 +11,7 @@ STREAMING_PORT="${STREAMING_PORT:-4001}"
 
 COMPOSE_MAIN=(docker compose -f docker-compose.yml)
 COMPOSE_LOCAL=(docker compose -f docker-compose.yml -f docker-compose.local.yml)
+COMPOSE_AAPANEL=(docker compose -f docker-compose.aapanel.yml)
 
 if ! command -v docker >/dev/null 2>&1; then
   echo "docker is not installed or not in PATH." >&2
@@ -141,10 +142,22 @@ case "$MODE" in
     echo "Mastodon is running at http://localhost:${WEB_PORT}"
     echo "Make sure DB_HOST/REDIS_HOST in ${ENV_FILE} point to your external services."
     ;;
+  --up-aapanel)
+    echo "Preparing database on aaPanel host (PostgreSQL/Redis via localhost)..."
+    "${COMPOSE_AAPANEL[@]}" run --rm web bundle exec rails db:prepare
+
+    echo "Starting Mastodon (host network)..."
+    "${COMPOSE_AAPANEL[@]}" up -d
+
+    echo
+    echo "Mastodon is running at http://localhost:3000"
+    echo "Make sure DB_HOST=localhost and REDIS_HOST=localhost in ${ENV_FILE}."
+    ;;
   *)
     echo "Images built."
     echo "Local run (with local PostgreSQL/Redis): ./build.sh --up"
-    echo "Server/aaPanel run (external PostgreSQL/Redis): ./build.sh --up-external"
+    echo "Server/aaPanel bridge mode (external PostgreSQL/Redis): ./build.sh --up-external"
+    echo "Server/aaPanel host-network mode (DB/REDIS on localhost): ./build.sh --up-aapanel"
     echo "Use already loaded images (skip build): ./build.sh --up-external --no-build"
     ;;
 esac
