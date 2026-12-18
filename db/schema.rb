@@ -1763,4 +1763,4 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
   SQL
   add_index "instances", "reverse(('.'::text || (domain)::text)), domain", name: "index_instances_on_reverse_domain"
   add_index "instances", ["domain"], name: "index_instances_on_domain", unique: true
-
+end
